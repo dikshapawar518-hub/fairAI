@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FairAI - Bias Detection</title>
+    <style>
+body {
+    font-family: Arial;
+    background: #f4f6f8;
+    text-align: center;
+}
+
+h2 {
+    margin-top: 50px;
+}
+
+form {
+    background: white;
+    padding: 20px;
+    display: inline-block;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input, select {
+    padding: 10px;
+    margin: 10px;
+    width: 200px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h2>FairAI - Bias Detection System</h2>
+
+<form onsubmit="return checkBias()">
+    <input type="text" id="name" placeholder="Enter Name" required><br>
+    
+    <select id="gender">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+    </select><br>
+    
+    <input type="number" id="marks" placeholder="Enter Marks" required><br>
+    
+    <button type="submit">Submit</button>
+</form>
+
+<div class="result" id="output"></div>
+
+<script>
+function checkBias() {
+    let gender = document.getElementById("gender").value;
+    let marks = document.getElementById("marks").value;
+
+    let decision = (marks > 60) ? "Selected" : "Not Selected";
+
+    // Sample dataset
+    let data = [
+        {gender: "Male", selected: 1},
+        {gender: "Male", selected: 1},
+        {gender: "Female", selected: 0},
+        {gender: "Female", selected: 1}
+    ];
+
+    // Add current user input
+    data.push({
+        gender: gender,
+        selected: (marks > 60) ? 1 : 0
+    });
+
+    // Separate groups
+    let male = data.filter(d => d.gender === "Male");
+    let female = data.filter(d => d.gender === "Female");
+
+    // Calculate selection rates
+    let maleRate = male.reduce((a,b)=>a+b.selected,0)/male.length;
+    let femaleRate = female.reduce((a,b)=>a+b.selected,0)/female.length;
+
+    // Convert to percentage
+    let malePercent = (maleRate * 100).toFixed(0);
+    let femalePercent = (femaleRate * 100).toFixed(0);
+
+    // Bias logic
+    let biasText = Math.abs(maleRate - femaleRate) > 0.2 ? "Bias Detected" : "Fair Decision";
+    let biasColor = (biasText === "Bias Detected") ? "red" : "green";
+
+    // Output
+    document.getElementById("output").innerHTML =
+        "Decision: <b>" + decision + "</b><br><br>" +
+        "Male Selection: <b>" + malePercent + "%</b><br>" +
+        "Female Selection: <b>" + femalePercent + "%</b><br><br>" +
+        "Bias Check: <b style='color:" + biasColor + "'>" + biasText + "</b>";
+
+    return false;
+}
+</script>
+
+</body>
+</html>
